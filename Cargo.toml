@@ -45,7 +45,8 @@ wordcraft-engine = { path = "crates/engine" }
 wordcraft-mcp = { path = "crates/mcp" }
 wordcraft-zotero = { path = "crates/zotero" }
 wordcraft-control-key = { path = "crates/control-key" }
-wordcraft-ui-egui = { path = "crates/ui-egui" }
+# Without its `updater`: the desktop app turns that on, and the web app cannot build it (ureq, ring).
+wordcraft-ui-egui = { path = "crates/ui-egui", default-features = false }
 wordcraft-validate = { path = "crates/validate" }
 craft-codepage = { git = "https://github.com/storytold/craft-libs", rev = "c09cc994ba803972cbf7ae7f0c911035a6f43ce4", version = "=0.1.0" }
 craft = { git = "https://github.com/storytold/craft-libs", rev = "c09cc994ba803972cbf7ae7f0c911035a6f43ce4", version = "=0.1.0", default-features = false }

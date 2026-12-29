@@ -10,6 +10,11 @@ description = "WordCraft desktop app"
 [lints]
 workspace = true
 
+[features]
+default = ["updater"]
+# The self-updater (see wordcraft-ui-egui).
+updater = ["wordcraft-ui-egui/updater"]
+
 [dependencies]
 wordcraft-doc = { workspace = true }
 wordcraft-engine = { workspace = true }

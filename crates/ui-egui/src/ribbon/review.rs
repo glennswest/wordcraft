@@ -234,6 +234,7 @@ pub(super) fn help(row: &mut RibbonRow<'_>, _app: &mut WordApp) {
             .icon(crate::icons::spec("help"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
+        #[cfg(any(target_arch = "wasm32", feature = "updater"))]
         Button::command(CommandRef::new("ui.checkForUpdates"))
             .label(tl!("Check for\nUpdates…").to_string())
             .icon(IconId::new("update"))

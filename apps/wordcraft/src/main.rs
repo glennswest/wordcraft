@@ -171,6 +171,7 @@ impl App {
         if let Some(file) = self.control.take() {
             file.remove();
         }
+        #[cfg(feature = "updater")]
         if !launch_profile::current().is_nightly() {
             self.app.start_pending_update();
         }
@@ -689,7 +690,7 @@ fn main() -> eframe::Result {
     let Some(arguments) = prepare_launch() else { return Ok(()) };
     // Windows: the update helper is a copy of this program started with `--finish-update`.
     // A Nightly never updates itself: the Launcher owns its updates.
-    #[cfg(windows)]
+    #[cfg(all(windows, feature = "updater"))]
     if !launch_profile::current().is_nightly()
         && let Some(result) = craft::update::self_update::finish(&wordcraft_ui_egui::UPDATE_APP, &arguments)
     {
@@ -700,9 +701,9 @@ fn main() -> eframe::Result {
     let start_over_failed = appimage_env::drop_inherited();
     // Still carrying them, this process must never update itself: the update would replace the
     // other program's file.
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", feature = "updater"))]
     let updates_unsafe = start_over_failed.is_some();
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(all(not(target_os = "linux"), feature = "updater"))]
     let updates_unsafe = false;
     // Before any thread or logger starts: re-exec on Linux glibc with MALLOC_TRIM_THRESHOLD_
     // fixed so large freed document/render buffers return to the OS.
@@ -1008,6 +1009,7 @@ fn main() -> eframe::Result {
         if std::env::var("WORDCRAFT_FILE_DIALOG").is_ok_and(|v| v.trim().eq_ignore_ascii_case("builtin")) {
             app = app.with_fallback_chooser(true);
         }
+        #[cfg(feature = "updater")]
         if nightly {
             // The Launcher installs Nightly; Help › Check for Updates says so instead.
             app.use_launcher_updates();

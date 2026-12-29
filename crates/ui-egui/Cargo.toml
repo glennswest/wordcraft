@@ -12,6 +12,12 @@ workspace = true
 [package.metadata.craft]
 reads = ["crates/engine/src/cmd", "docs/control-protocol.md"]
 
+[features]
+default = ["updater"]
+# The self-updater and Help › Check for Updates. A package whose updates come from the system's
+# package manager builds without it, and then has none of craft-update's code.
+updater = ["craft/update"]
+
 [dependencies]
 # The craft libraries through their one facade (`craft::ui`, `craft::i18n`, `craft::window`, `craft::update`, ...),
 # at the workspace's one craft-libs pin.
@@ -58,8 +64,8 @@ zbus = "=5.19.0"
 # Comment times in the user's own time zone (`local_time.rs`); the web app asks the browser.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
-# The native file dialogs (rfd) and the self-updater (ureq, ring) do not build for wasm32.
-craft = { workspace = true, features = ["dialogs", "update"] }
+# The native file dialogs (rfd) do not build for wasm32.
+craft = { workspace = true, features = ["dialogs"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # The browser clock (`SystemTime::now()`/`Instant::now()` panic on wasm32).

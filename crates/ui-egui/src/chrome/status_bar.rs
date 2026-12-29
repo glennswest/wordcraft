@@ -103,7 +103,7 @@ fn readouts(app: &mut WordApp, ui: &mut Ui) -> (egui::Rect, f32) {
     })
     .x;
     let page = page(ui);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), feature = "updater"))]
     if app.updates_rt.restart_ready {
         Button::command(CommandRef::new("ui.quit")).label(tl!("Restart to Update").to_string()).variant(Variant::GHOST).show(ui);
     }

@@ -242,7 +242,7 @@ impl WordApp {
         let Some(closing) = self.closing.take() else { return };
         if closing.guard.scope() == CloseScope::Quit {
             self.updates_rt.drop_pending_quit();
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(all(not(target_arch = "wasm32"), feature = "updater"))]
             if self.updates_rt.restart_ready {
                 crate::announce::say(self, tl!("Update ready. Choose Restart to Update on the status bar.").to_string());
             }

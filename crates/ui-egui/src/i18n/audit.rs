@@ -168,7 +168,7 @@ fn fresh_app(ctx: &egui::Context) -> WordApp {
     app.session.read_aloud.backend = wordcraft_engine::speech::Backend::Hold;
     // Help › Check for Updates answers "up to date" instead of asking GitHub, whose rate limit
     // would otherwise put the updater's error text on screen.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), feature = "updater"))]
     app.stub_update_check();
     // Fonts install over the first frames.
     for _ in 0..2 {
@@ -398,14 +398,20 @@ fn runtime_data_is_exempt_and_wording_is_not() {
     assert!(!exempt.allows(&app, "Performance warnings should be translated"));
     assert!(!exempt.allows(&app, "See https://example.com now"), "a sentence with a link is not a link");
     assert!(!exempt.allows(&app, "11/22/1999 5:28:50 PM"), "a time before the audit began is not the preview");
-    // A stubbed check finds no update and puts no updater error on screen.
+    #[cfg(feature = "updater")]
+    a_stubbed_check_shows_no_error(&ctx, &mut app);
+}
+
+/// A stubbed check finds no update and puts no updater error on screen.
+#[cfg(feature = "updater")]
+fn a_stubbed_check_shows_no_error(ctx: &egui::Context, app: &mut WordApp) {
     app.run("help.checkForUpdates", json!({})).expect("Check for Updates runs");
     let calls = app.updates_rt.stub_calls.clone();
     // The check runs on a worker thread: draw at least 30 frames, then until it has run (a loaded
     // runner can be slow to start the thread, so the cap is wall-clock time, not a frame count).
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
     for n in 0.. {
-        let drawn = frame(&ctx, &mut app);
+        let drawn = frame(ctx, app);
         assert!(drawn.iter().all(|t| !t.contains("request limit")), "{drawn:?}");
         if n >= 30 && (calls.load(std::sync::atomic::Ordering::SeqCst) > 0 || std::time::Instant::now() > deadline) {
             break;
