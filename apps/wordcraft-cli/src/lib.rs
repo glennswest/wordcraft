@@ -100,8 +100,7 @@ where
     }
     let mut io = Io { out, err };
     if program {
-        // Language packs installed in the suite's font store are used; `proof.installPack` installs
-        // only while the person has turned downloading on in the app.
+        // Language packs installed by the distribution are available to the CLI.
         wordcraft_engine::packs::use_font_store(false);
         if let Some(source) = wordcraft_engine::packs::index_override() {
             errln!(io, "Language packs come from a test source: {source}");

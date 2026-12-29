@@ -1,13 +1,10 @@
 //! Language packs (CP4.3): spelling dictionaries and hyphenation patterns for languages beyond
-//! the embedded English, one pack per locale, downloaded and verified by the font store
-//! (craft-libs `craft-font-store`, item kind `language-pack`) and read by `craft-proof` from the
-//! store's `language-packs/` folder.
+//! the embedded English, one pack per locale, installed by the distribution and read by
+//! `craft-proof` from `/usr/share/wordcraft/language-packs`.
 //!
 //! The commands (`proof.packs`, `proof.installPack`, `proof.removePack`), Options › Language,
-//! the missing-pack bar and About › Language data all go through this module. It never asks
-//! anything: an install needs the font store's single consent setting (downloading on), which only
-//! a person in the app can turn on ([`Backend::enable_network`], called from an Install click).
-//! Agents (MCP, the CLI, the control channel) install only while it is on.
+//! the missing-pack bar and About › Language data all go through this module. This build's
+//! backend refuses download and removal; RPM owns the installed data.
 //!
 //! The [`Backend`] is set once at start-up by the desktop app and the CLI ([`use_font_store`]).
 //! Without one (tests, the web build, `ui_shot`) nothing is available and nothing is downloaded.
@@ -155,11 +152,8 @@ pub fn set_backend(backend: Option<Arc<dyn Backend>>) {
     wordcraft_proof::packs::set_packs_dir(dir);
 }
 
-/// Use the suite's font store for packs (`<font store>/language-packs`), as the person in the app
-/// (`user`: an Install click may turn downloading on) or as an agent (the CLI, headless MCP: it
-/// never can). The pack index is the pinned one, or `CRAFT_LANGUAGE_PACK_INDEX` (a URL or a path,
-/// for testing packs before they are published), which the font store reads itself. Returns
-/// whether there is a store folder.
+/// Use language packs installed by the distribution. `user` is retained for callers of the
+/// upstream interface; this build reads one system path for desktop and CLI.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn use_font_store(user: bool) -> bool {
     match store::FontStoreBackend::new(user) {

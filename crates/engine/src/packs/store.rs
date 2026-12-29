@@ -1,33 +1,28 @@
-//! The font store as the packs [`Backend`](super::Backend): its folder, and the packs installed there
-//! (craft-libs `craft-font-store`, kind `language-pack`).
+//! Installed language data as a packs [`Backend`](super::Backend).
 
 use std::path::PathBuf;
 
-use craft_font_catalog::FontEnv;
-use craft_font_store::FontStore;
-
 use super::{Cancel, Pack};
 
+/// Language data installed by the distribution, shared by all users.
+const SYSTEM_PACKS: &str = "/usr/share/wordcraft/language-packs";
+
 pub(super) struct FontStoreBackend {
-    store: FontStore,
+    packs_dir: PathBuf,
 }
 
 impl FontStoreBackend {
-    pub(super) fn new(user: bool) -> Option<Self> {
-        let env = FontEnv::from_process();
-        let store = if user { FontStore::for_user(&env)? } else { FontStore::for_agent(&env)? };
-        Some(Self { store })
+    pub(super) fn new(_user: bool) -> Option<Self> {
+        Some(Self { packs_dir: PathBuf::from(SYSTEM_PACKS) })
     }
 
     /// A store in `dir`.
-    pub(super) fn in_dir(dir: PathBuf, user: bool) -> Self {
-        let caller = if user { craft_font_store::Caller::User } else { craft_font_store::Caller::Agent };
-        Self { store: FontStore::new(dir, caller) }
+    pub(super) fn in_dir(dir: PathBuf, _user: bool) -> Self {
+        Self { packs_dir: dir.join("language-packs") }
     }
 }
 
-/// This package downloads nothing (its `ureq` has no HTTP client): installed packs are read and
-/// removed, and none is offered.
+/// This package downloads nothing: installed packs are read and none is offered.
 const NO_DOWNLOADS: &str = "this package of WordCraft downloads nothing";
 
 impl super::Backend for FontStoreBackend {
@@ -56,10 +51,10 @@ impl super::Backend for FontStoreBackend {
     }
 
     fn remove(&self, locale: &str) -> Result<(), String> {
-        self.store.remove_language_pack(locale).map_err(|e| e.to_string())
+        Err(format!("the {locale} language pack is managed by the package manager"))
     }
 
     fn packs_dir(&self) -> Option<PathBuf> {
-        Some(self.store.language_packs_dir())
+        Some(self.packs_dir.clone())
     }
 }
