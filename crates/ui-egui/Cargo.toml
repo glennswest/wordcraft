@@ -13,7 +13,7 @@ workspace = true
 reads = ["crates/engine/src/cmd", "docs/control-protocol.md"]
 
 [features]
-default = ["updater"]
+default = []
 # The self-updater and Help › Check for Updates. A package whose updates come from the system's
 # package manager builds without it, and then has none of craft-update's code.
 updater = ["craft/update"]

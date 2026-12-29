@@ -101,6 +101,11 @@ pub trait Backend: Send + Sync {
     fn index(&self) -> Result<Vec<Pack>, String>;
     /// Fetch the pinned index (a request; only while downloading is on).
     fn fetch_index(&self, cancel: &Cancel) -> Result<Vec<Pack>, String>;
+    /// Whether packs can be downloaded at all. Without it nothing offers one: installed packs are
+    /// read and removed as before.
+    fn can_download(&self) -> bool {
+        true
+    }
     /// Whether the font store may download.
     fn network_on(&self) -> bool;
     /// Turn downloading on. Only from the person's own action in the app (an Install click):
@@ -266,6 +271,9 @@ fn no_store() -> String {
 }
 
 fn network_off() -> String {
+    if backend().is_some_and(|b| !b.can_download()) {
+        return "this package of WordCraft downloads nothing".into();
+    }
     "downloading is turned off: turn it on in WordCraft (File › Options › Language, or an Install button there)".into()
 }
 
@@ -963,7 +971,7 @@ pub fn dictionaries_found() -> Arc<[DictionaryFound]> {
 /// bar offers to get them: the list is fetched first, and the language then installed if it has
 /// a pack. Nothing once a list is known or was fetched this session ([`missing`] then answers).
 pub fn unlisted(s: &Session) -> Vec<String> {
-    if backend().is_none() || fetched() || available_len() > 0 {
+    if backend().is_none_or(|b| !b.can_download()) || fetched() || available_len() > 0 {
         return Vec::new();
     }
     let installed = installed();

@@ -16,12 +16,20 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("proof.installPack", "Install Language Pack", "File › Options › Language", install)
             .params(r#"{"locale": string (a pack's locale from proof.packs, like nl or pt-pt)} — downloads, verifies (sha256) and installs it; spelling and hyphenation in that language use it at once. Needs downloading on (only the person in the app can turn it on). Opens nothing. In the app it runs in the background and returns {"started": true}: follow it with proof.packs ("installing", then "installed" or "errors"); elsewhere it returns when installed."#)
             .pure()
-            .when(available),
+            .when(installable),
         CommandSpec::new("proof.removePack", "Remove Language Pack", "File › Options › Language", remove)
             .params(r#"{"locale": string} — removes the installed pack. Opens nothing."#)
             .pure()
             .when(available),
     ]
+}
+
+/// [`available`], where packs can be downloaded too.
+fn installable(s: &Session) -> Option<&'static str> {
+    if packs::backend().is_some_and(|b| !b.can_download()) {
+        return Some("This package of WordCraft downloads nothing");
+    }
+    available(s)
 }
 
 fn available(_: &Session) -> Option<&'static str> {

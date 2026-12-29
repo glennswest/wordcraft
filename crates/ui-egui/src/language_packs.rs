@@ -737,7 +737,9 @@ pub(crate) fn your_languages(app: &mut WordApp, ui: &mut Ui) {
         Notice::new(Tone::Bad, e).id_salt("list_error").show(ui);
     }
     let add = Row::new().show(ui, |ui, _| {
-        let add = clicked(&Button::new(tl!("Add a language…")).enabled(backend.is_some()).id_salt("add_language").show(ui));
+        // Absent where packs can't be downloaded, as is what says that it turns downloading on.
+        let add = backend.as_ref().is_none_or(|b| b.can_download())
+            && clicked(&Button::new(tl!("Add a language…")).enabled(backend.is_some()).id_salt("add_language").show(ui));
         if packs::fetching() {
             Spinner::new().show(ui);
             Text::new(tl!("Getting the list of languages…")).show(ui);
@@ -747,7 +749,7 @@ pub(crate) fn your_languages(app: &mut WordApp, ui: &mut Ui) {
     if add.inner == Some(true) {
         open_picker(app, &ctx);
     }
-    if backend.as_ref().is_some_and(|b| !b.network_on()) {
+    if backend.as_ref().is_some_and(|b| b.can_download() && !b.network_on()) {
         Text::new(tl!(
             "Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub."
         ))

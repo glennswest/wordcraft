@@ -11,8 +11,8 @@ description = "WordCraft desktop app"
 workspace = true
 
 [features]
-default = ["updater"]
-# The self-updater (see wordcraft-ui-egui).
+default = []
+# The self-updater (see wordcraft-ui-egui). It does not build with this branch's `ureq` (stormcos/ureq).
 updater = ["wordcraft-ui-egui/updater"]
 
 [dependencies]

@@ -1,0 +1,21 @@
+[package]
+name = "ureq"
+version = "3.5.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "The part of ureq's interface that craft-font-store uses, with no HTTP client behind it"
+
+# What the crates that ask for ureq turn on; there is nothing to turn on here.
+[features]
+rustls = []
+gzip = []
+rustls-no-provider = []
+_ring = []
+platform-verifier = []
+
+[lints.rust]
+unsafe_code = "forbid"
+warnings = "deny"
+
+[workspace]
