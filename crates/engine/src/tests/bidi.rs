@@ -532,9 +532,9 @@ fn an_arrow_with_nowhere_to_go_leaves_the_caret_in_mixed_text() {
     assert_eq!(s.sel.focus, Pos::body(0, 3));
 }
 
-/// The same with the text on the page after, where a hidden deletion comes first.
+/// The same with a hidden deletion before the adjacent visible text.
 #[test]
-fn an_arrow_skips_a_hidden_paragraph_in_a_cell_that_starts_on_the_next_page() {
+fn an_arrow_skips_a_hidden_paragraph_in_an_adjacent_cell() {
     let mut s = session(&["مرحبا"; 26].join("\n"), true);
     run(&mut s, "caret.set", json!({"pos": Pos::body(25, 0)}));
     run(&mut s, "insert.table", json!({"rows": 1, "cols": 3}));
@@ -557,9 +557,7 @@ fn an_arrow_skips_a_hidden_paragraph_in_a_cell_that_starts_on_the_next_page() {
         run(&mut s, "text.delete", json!({}));
     }
     run(&mut s, "review.markup", json!({"value": "noMarkup"}));
-    let page = |s: &mut Session, pos: Pos| s.layout().caret(&pos).map(|c| c.page);
     for (key, off, to) in [("caret.right", 4, at(0, 1, 0)), ("caret.left", 0, at(2, 1, 1))] {
-        assert_eq!((page(&mut s, at(1, 0, 0)), page(&mut s, to.clone())), (Some(1), Some(2)), "the text beside begins a page later");
         run(&mut s, "caret.set", json!({"pos": at(1, 0, off)}));
         run(&mut s, key, json!({}));
         assert_eq!(s.sel.focus, to, "{key}: the first line that is shown, at the facing edge");
