@@ -1236,11 +1236,10 @@ fn name_crc32(bytes: &[u8]) -> u32 {
     !crc
 }
 
-/// Decode a central name as zip 3.0.0 does, before the package's leading-slash trim.
+/// Decode a central name as zip 9 does, before the package's leading-slash trim.
 /// Unicode Path fields replace the current raw name in order, even with the UTF-8 flag.
 /// Bad CRCs and non-UTF-8 replacements are rejected, never treated as fallback names.
-fn decode_zip_name<'a>(mut raw: &'a [u8], utf8: bool, extra: &'a [u8]) -> Option<String> {
-    let mut unicode = false;
+fn decode_zip_name<'a>(mut raw: &'a [u8], extra: &'a [u8]) -> Option<String> {
     let mut offset = 0usize;
     while offset < extra.len() {
         let tag = u16_at(extra, offset)?;
@@ -1256,15 +1255,15 @@ fn decode_zip_name<'a>(mut raw: &'a [u8], utf8: bool, extra: &'a [u8]) -> Option
             }
             std::str::from_utf8(content).ok()?;
             raw = content;
-            unicode = true;
         }
         offset = end;
     }
-    if utf8 || unicode {
-        Some(String::from_utf8_lossy(raw).into_owned())
-    } else {
-        Some(raw.iter().map(|&b| if b < 128 { char::from(b) } else { CP437_HIGH.get(usize::from(b - 128)).copied().unwrap_or('�') }).collect())
-    }
+    // ZIP 9 tries UTF-8 first even without the language-encoding flag, then CP437.
+    Some(std::str::from_utf8(raw).map(str::to_owned).unwrap_or_else(|_| decode_cp437(raw)))
+}
+
+fn decode_cp437(raw: &[u8]) -> String {
+    raw.iter().map(|&b| if b < 128 { char::from(b) } else { CP437_HIGH.get(usize::from(b - 128)).copied().unwrap_or('�') }).collect()
 }
 
 /// Reject records the reader cannot include in its central table, returning the resolved
@@ -1329,7 +1328,13 @@ fn reader_accepts_central_record(header: &[u8], extra: &[u8], comment: &[u8], di
                 }
                 let current = match decoded_comment.take() {
                     Some(current) => current,
-                    None => decode_zip_name(comment, u16_at(header, 8)? & 0x800 != 0, &[])?,
+                    None => {
+                        if u16_at(header, 8)? & 0x800 != 0 {
+                            String::from_utf8_lossy(comment).into_owned()
+                        } else {
+                            decode_cp437(comment)
+                        }
+                    }
                 };
                 if u32_at(field, 1)? != name_crc32(current.as_bytes()) {
                     return None;
@@ -1500,7 +1505,7 @@ fn central_directory<'a>(bytes: &'a [u8], limit: usize, selected: &EocdSelection
         let comment = bytes.get(i + 46 + name_len + extra_len..i + 46 + name_len + extra_len + comment_len)?;
         reader_accepts_central_record(bytes.get(i..i + 46)?, extra, comment, cd_off)?;
         // Validate the name metadata against the reader before trusting this directory record.
-        decoded_names.push(decode_zip_name(name, u16_at(bytes, i + 8)? & 0x800 != 0, extra)?);
+        decoded_names.push(decode_zip_name(name, extra)?);
         names.push(name);
         i = i.checked_add(46 + name_len + extra_len + comment_len)?;
         bytes.get(..i)?;
