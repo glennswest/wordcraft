@@ -2447,7 +2447,7 @@ fn parse_content_types(text: &str, ct: &mut ContentTypes, cap: usize, guard: &mu
             Event::GeneralRef(e) => {
                 walk.pending = None;
                 let defined = matches!(e.as_ref() as &[u8], b"lt" | b"gt" | b"amp" | b"apos" | b"quot");
-                walk.unknown_namespace |= !defined && !e.as_ref().starts_with(b"#");
+                walk.unknown_namespace |= !defined && !(e.as_ref() as &[u8]).starts_with(b"#");
             }
             // Any CDATA section (including whitespace-only) is explicit character data and disqualifies.
             Event::CData(_) | Event::Decl(_) => walk.pending = None,
@@ -2625,7 +2625,7 @@ fn parse_opc_children(
             }
             Event::GeneralRef(e) => {
                 let defined = matches!(e.as_ref() as &[u8], b"lt" | b"gt" | b"amp" | b"apos" | b"quot");
-                unknown_namespace |= !defined && !e.as_ref().starts_with(b"#");
+                unknown_namespace |= !defined && !(e.as_ref() as &[u8]).starts_with(b"#");
                 inventory_complete &= depth > 0 && (defined || e.resolve_char_ref().is_ok_and(|c| c.is_some_and(craft_xml::is_xml_char)));
             }
             Event::CData(_) => inventory_complete &= depth > 0,
