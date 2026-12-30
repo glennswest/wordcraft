@@ -960,6 +960,9 @@ fn folder_settings_have_apply_and_clear() {
             },
             a,
         );
+        // Another test may leave the process locale in a script the headless fonts do not cover.
+        // This test checks folder controls, not glyph availability.
+        h.ctx.set_missing_glyph_policy(egui::MissingGlyphPolicy::Tofu);
         options_frames(&mut h, 3);
         h.get_by_role_and_label(egui::accesskit::Role::TextInput, label).focus();
         options_frames(&mut h, 2);
