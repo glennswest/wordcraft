@@ -34,11 +34,23 @@ pub(crate) fn builder<S>() -> HarnessBuilder<S> {
     builder_with(install_spec)
 }
 
+/// A harness for control tests that may show native-script language names before the first frame.
+pub(crate) fn builder_with_tofu<S>() -> HarnessBuilder<S> {
+    builder_with_policy(install_spec, true)
+}
+
 /// Like [`builder`], with the install spec `spec` makes (called when the context is set up).
 pub(crate) fn builder_with<S>(spec: impl FnOnce() -> InstallSpec + 'static) -> HarnessBuilder<S> {
+    builder_with_policy(spec, false)
+}
+
+fn builder_with_policy<S>(spec: impl FnOnce() -> InstallSpec + 'static, tofu: bool) -> HarnessBuilder<S> {
     egui_kittest::Harness::builder().with_context_setup(move |ctx| {
         // A frame may draw a file name or language name in CJK on its first pass; a CI runner has no CJK font.
         cjk_stand_in(ctx);
+        if tofu {
+            ctx.set_missing_glyph_policy(egui::MissingGlyphPolicy::Tofu);
+        }
         craft::ui::shell::embed::install(ctx, spec(), &crate::ui_fonts(Lang::EN)).expect("the craft runtime installs on a fresh test context");
     })
 }

@@ -952,7 +952,7 @@ fn folder_settings_have_apply_and_clear() {
     ] {
         let mut a = app();
         a.run("ui.backstage", json!({"value": true, "page": "options", "pane": pane})).unwrap();
-        let mut h = crate::test_harness::builder().build_ui_state(
+        let mut h = crate::test_harness::builder_with_tofu().build_ui_state(
             |ui, app: &mut WordApp| {
                 let ctx = ui.ctx().clone();
                 app.logic(&ctx);
@@ -960,9 +960,6 @@ fn folder_settings_have_apply_and_clear() {
             },
             a,
         );
-        // Another test may leave the process locale in a script the headless fonts do not cover.
-        // This test checks folder controls, not glyph availability.
-        h.ctx.set_missing_glyph_policy(egui::MissingGlyphPolicy::Tofu);
         options_frames(&mut h, 3);
         h.get_by_role_and_label(egui::accesskit::Role::TextInput, label).focus();
         options_frames(&mut h, 2);
